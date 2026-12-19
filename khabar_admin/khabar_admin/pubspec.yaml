@@ -1,0 +1,22 @@
+name: khabar_admin
+description: Admin panel for the Hindi news website (Flutter Web). Talks to the news-api backend.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  http: ^1.2.2
+  http_parser: ^4.0.2
+  shared_preferences: ^2.3.2
+  file_picker: ^8.1.2
+  web: ^1.1.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/

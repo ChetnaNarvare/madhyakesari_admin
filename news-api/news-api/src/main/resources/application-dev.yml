@@ -1,0 +1,8 @@
+# Local development: adds demo content on top of the real schema.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+    out-of-order: true   # lets new V3, V4... migrations run after the V100 demo data
+logging:
+  level:
+    com.khabardarpan: DEBUG

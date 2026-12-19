@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: news-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/news}
+    username: ${DB_USER:news}
+    password: ${DB_PASSWORD:news}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none              # Flyway owns the schema; Hibernate never changes it
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        default_batch_fetch_size: 50   # avoids N+1 queries on lists
+  flyway:
+    locations: classpath:db/migration
+  cache:
+    type: caffeine
+    cache-names: home,categories,categoryArticles,article,latest,trending,breaking,videos,video,shorts
+    caffeine:
+      spec: maximumSize=2000,expireAfterWrite=60s
+  mvc:
+    problemdetails:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 10MB      # biggest photo the admin panel can upload
+      max-request-size: 12MB
+
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json
+
+news:
+  cors:
+    # Flutter's dev server uses a random localhost port, hence the wildcard.
+    allowed-origin-patterns: ${CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  trending-window-hours: 48
+  public-cache-seconds: 15
+  jwt:
+    # Signs login tokens. MUST be replaced in production (at least 32 characters).
+    secret: ${JWT_SECRET:dev-only-secret-please-change-me-0123456789}
+    expiry-hours: 12          # admin users stay logged in this long
+  storage:
+    local-dir: ${UPLOAD_DIR:uploads}              # uploaded photos are saved here
+    public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  bootstrap-admin:
+    # Created on first start if there is no active admin yet.
+    name: Admin
+    email: ${ADMIN_EMAIL:admin@news.local}
+    password: ${ADMIN_PASSWORD:Admin@12345}
+
+youtube:
+  # Free key from Google Cloud (YouTube Data API v3). Empty = YouTube import is off.
+  api-key: ${YOUTUBE_API_KEY:}
+  # Channel handle or channel ID (starts with UC).
+  channel: ${YOUTUBE_CHANNEL:@madhyakesari6126}
+  sync-interval-ms: 3600000   # check for new uploads every hour
+  initial-delay-ms: 120000    # first check 2 minutes after start-up (scans the whole channel)
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

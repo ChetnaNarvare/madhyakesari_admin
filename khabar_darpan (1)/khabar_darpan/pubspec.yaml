@@ -1,0 +1,22 @@
+name: khabar_darpan
+description: Hindi news website built with Flutter Web, reading from the news-api backend.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  http: ^1.2.2
+  web: ^1.1.0
+  shared_preferences: ^2.3.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story editor</title>
+  <!-- Jodit rich-text editor (MIT licence) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jodit/4.12.39/es2021/jodit.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jodit/4.12.39/es2021/jodit.fat.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden; }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    #error { display: none; padding: 16px; color: #9B0C23; font: 14px system-ui, sans-serif; }
+    .jodit-container:not(.jodit_inline) { border-color: #E5E1DC; border-radius: 10px; }
+    .jodit-wysiwyg { font-size: 16px; line-height: 1.7; color: #1A1A1A; }
+    .jodit-wysiwyg blockquote { border-left: 4px solid #C8102E; margin: 8px 0; padding: 4px 14px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <textarea id="editor"></textarea>
+  <div id="error">The editor could not load. Check your internet connection and refresh the page.</div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var id = params.get('id') || '';
+      var placeholder = params.get('ph') || '';
+
+      function send(type, html) {
+        parent.postMessage(JSON.stringify({ source: 'mk-editor', id: id, type: type, html: html || '' }), '*');
+      }
+
+      if (typeof Jodit === 'undefined') {
+        document.getElementById('editor').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        send('error');
+        return;
+      }
+
+      var editor = Jodit.make('#editor', {
+        language: 'en',
+        placeholder: placeholder,
+        height: window.innerHeight,
+        minHeight: 300,
+        allowResizeY: false,
+        toolbarAdaptive: false,
+        toolbarSticky: true,
+        showXPathInStatusbar: false,
+        showCharsCounter: true,
+        showWordsCounter: true,
+        askBeforePasteHTML: false,
+        askBeforePasteFromWord: false,
+        defaultActionOnPaste: 'insert_clear_html',
+        enter: 'p',
+        buttons: [
+          'bold', 'italic', 'underline', 'strikethrough', 'eraser', '|',
+          'ul', 'ol', '|',
+          'fontsize', 'paragraph', 'lineHeight', 'brush', '|',
+          'align', 'link', 'hr', '|',
+          'undo', 'redo'
+        ],
+        controls: {
+          paragraph: {
+            list: {
+              p: 'Normal',
+              h2: 'Heading 2',
+              h3: 'Heading 3',
+              h4: 'Heading 4',
+              blockquote: 'Quote'
+            }
+          }
+        }
+      });
+
+      var lastSent = null;
+      function changed() {
+        var html = editor.value;
+        if (html === lastSent) return;
+        lastSent = html;
+        send('change', html);
+      }
+      editor.events.on('change', changed);
+
+      // The admin app sends the story's saved text after the editor is ready.
+      window.addEventListener('message', function (e) {
+        var msg;
+        try { msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (_) { return; }
+        if (!msg || msg.source !== 'mk-host' || msg.id !== id) return;
+        if (msg.type === 'set') {
+          lastSent = msg.html || '';
+          editor.value = msg.html || '';
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        editor.setHeight ? editor.setHeight(window.innerHeight) : null;
+      });
+
+      send('ready');
+    })();
+  </script>
+</body>
+</html>
